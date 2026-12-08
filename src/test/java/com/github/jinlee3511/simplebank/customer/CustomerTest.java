@@ -19,7 +19,6 @@ public class CustomerTest {
     @DisplayName("constructor")
     class Create {
 
-
         @ParameterizedTest(name = "name = [{0}]") // shown for each case
         @ValueSource(strings = {"Alice McDonald", " Alice McDonald ", "\tAlice McDonald\n"})
         @DisplayName("success: trims spaces and keeps the original case")
