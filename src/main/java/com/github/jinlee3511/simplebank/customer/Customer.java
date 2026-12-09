@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
 import java.util.Locale;
@@ -24,9 +26,11 @@ public class Customer {
     @Column(nullable = false, length = 100)
     private String name;
 
-    @Column(nullable = false)
+    @CreationTimestamp // hibernate auto generate timestamp when created
+    @Column(nullable = false, updatable = false) // Hibernate leaves this column out of UPDATE statements (w/o error)
     private Instant createdAt; // Instant: always UTC time
 
+    @UpdateTimestamp // hibernate auto generate timestamp when created/updated
     @Column(nullable = false)
     private Instant updatedAt;
 
