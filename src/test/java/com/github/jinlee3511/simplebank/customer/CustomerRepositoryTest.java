@@ -30,4 +30,14 @@ public class CustomerRepositoryTest {
         assertThat(customer.getUpdatedAt()).isNotNull();
 
     }
+
+    @Test
+    void existsByEmail_matchesExactValueOnly() {
+        Customer customer = new Customer(EMAIL, NAME);
+        customerRepository.saveAndFlush(customer);
+
+        assertThat(customerRepository.existsByEmail(EMAIL)).isTrue();
+        assertThat(customerRepository.existsByEmail("bob@test.com")).isFalse();
+        assertThat(customerRepository.existsByEmail("Alice@test.com")).isFalse();
+    }
 }

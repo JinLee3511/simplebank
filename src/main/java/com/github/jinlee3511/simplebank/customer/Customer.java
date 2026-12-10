@@ -36,15 +36,11 @@ public class Customer {
 
 
     public Customer(String email, String name) {
-        validateEmail(email);
-        validateName(name);
-
-        // Locale.ROOT: same lowercase rule on every server, regardless of its language setting
-        this.email = email.strip().toLowerCase(Locale.ROOT);
-        this.name = name.strip(); // keep original case
+        this.email = formatEmail(email);
+        this.name = formatName(name); // keep original case
     }
 
-    private void validateEmail(String email) {
+    private static void validateEmail(String email) {
         if (email == null) {
             throw new IllegalArgumentException("email is null");
         }
@@ -54,7 +50,7 @@ public class Customer {
         }
     }
 
-    private void validateName(String name) {
+    private static void validateName(String name) {
         if (name == null) {
             throw new IllegalArgumentException("name is null");
         }
@@ -64,5 +60,15 @@ public class Customer {
         }
     }
 
+    public static String formatEmail(String email) {
+        validateEmail(email);
 
+        // Locale.ROOT: same lowercase rule on every server, regardless of its language setting
+        return email.strip().toLowerCase(Locale.ROOT);
+    }
+
+    public static String formatName(String name) {
+        validateName(name);
+        return name.strip();
+    }
 }
