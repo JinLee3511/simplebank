@@ -40,7 +40,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void createCustomer_EmailUnique() {
+    void createCustomer_emailGetNormalized() {
         // given
         when(customerRepository.existsByEmail(EMAIL)).thenReturn(false);
 
