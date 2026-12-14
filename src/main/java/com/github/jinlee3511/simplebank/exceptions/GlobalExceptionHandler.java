@@ -1,5 +1,6 @@
 package com.github.jinlee3511.simplebank.exceptions;
 
+import com.github.jinlee3511.simplebank.customer.CustomerNotFoundException;
 import com.github.jinlee3511.simplebank.customer.DuplicateEmailException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -30,5 +31,12 @@ public class GlobalExceptionHandler {
         log.warn("Invalid request: {}", errorMessage);
         return ResponseEntity.status(ErrorCode.INVALID_REQUEST.getHttpStatus()) // 400
                 .body(ErrorResponse.of(ErrorCode.INVALID_REQUEST, errorMessage));
+    }
+
+    @ExceptionHandler(CustomerNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleCustomerNotFoundException(CustomerNotFoundException e) {
+        log.warn("Customer Not Found: {}", e.getMessage());
+        return ResponseEntity.status(ErrorCode.CUSTOMER_NOT_FOUND.getHttpStatus())
+                .body(ErrorResponse.of(ErrorCode.CUSTOMER_NOT_FOUND, e.getMessage()));
     }
 }

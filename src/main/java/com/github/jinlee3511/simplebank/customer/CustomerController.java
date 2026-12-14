@@ -21,4 +21,10 @@ public class CustomerController {
         return ResponseEntity.created(location) // 201 + Location Header
                 .body(CustomerResponse.from(customer));
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<CustomerResponse> getById(@PathVariable Long id) {
+        Customer customer = customerService.getCustomerById(id);
+        return ResponseEntity.ok(CustomerResponse.from(customer));
+    }
 }

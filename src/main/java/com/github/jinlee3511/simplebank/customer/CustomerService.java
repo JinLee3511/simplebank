@@ -30,4 +30,9 @@ public class CustomerService {
         }
         return customer;
     }
+
+    public Customer getCustomerById(Long id) {
+        return customerRepository.findById(id)
+                .orElseThrow(() -> new CustomerNotFoundException("customer not found: " + id));
+    }
 }
