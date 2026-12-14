@@ -7,9 +7,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 
-
-import java.util.Optional;
 
 import static org.mockito.Mockito.*;
 import static org.assertj.core.api.Assertions.*;
@@ -49,7 +48,22 @@ public class CustomerServiceTest {
 
         // then
         verify(customerRepository).existsByEmail(EMAIL);
-        verify(customerRepository).save(any());
+        verify(customerRepository).saveAndFlush(any());
+    }
+
+    @Test
+    void createCustomer_concurrentDuplicate_throwsDuplicateEmail() {
+        // given
+        DataIntegrityViolationException e = new DataIntegrityViolationException("duplicate key: customers_email_key");
+        when(customerRepository.existsByEmail(EMAIL)).thenReturn(false);
+        when(customerRepository.saveAndFlush(any())).thenThrow(e);
+
+        // when/then
+        assertThatThrownBy(() -> customerService.createCustomer(EMAIL, NAME))
+                .isInstanceOf(DuplicateEmailException.class)
+                .hasMessage("email already exists")
+                .cause()
+                .isSameAs(e);
     }
 
 }
