@@ -17,7 +17,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateEmailException.class)
     public ResponseEntity<ErrorResponse> handleDuplicateEmailException(DuplicateEmailException e) {
         log.warn("Duplicate Email", e);
-        return ResponseEntity.status(ErrorCode.DUPLICATE_EMAIL.getHttpStatus()) // 409
+        return ResponseEntity.status(ErrorCode.DUPLICATE_EMAIL.getHttpStatus()) /// 409
                 .body(ErrorResponse.of(ErrorCode.DUPLICATE_EMAIL, e.getMessage()));
     }
 
@@ -29,14 +29,14 @@ public class GlobalExceptionHandler {
                 .collect(Collectors.joining(", "));
 
         log.warn("Invalid request: {}", errorMessage);
-        return ResponseEntity.status(ErrorCode.INVALID_REQUEST.getHttpStatus()) // 400
+        return ResponseEntity.status(ErrorCode.INVALID_REQUEST.getHttpStatus()) /// 400
                 .body(ErrorResponse.of(ErrorCode.INVALID_REQUEST, errorMessage));
     }
 
     @ExceptionHandler(CustomerNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleCustomerNotFoundException(CustomerNotFoundException e) {
         log.warn("Customer Not Found: {}", e.getMessage());
-        return ResponseEntity.status(ErrorCode.CUSTOMER_NOT_FOUND.getHttpStatus())
+        return ResponseEntity.status(ErrorCode.CUSTOMER_NOT_FOUND.getHttpStatus()) /// 404
                 .body(ErrorResponse.of(ErrorCode.CUSTOMER_NOT_FOUND, e.getMessage()));
     }
 }

@@ -10,6 +10,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 
 
+import java.util.Optional;
+
 import static org.mockito.Mockito.*;
 import static org.assertj.core.api.Assertions.*;
 
@@ -23,6 +25,7 @@ public class CustomerServiceTest {
 
     private static final String NAME = "Alice McDonald";
     private static final String EMAIL = "alice@test.com";
+    private static final Long ID = 1L;
 
     @Test
     void createCustomer_throwsWhenEmailExists() {
@@ -35,7 +38,7 @@ public class CustomerServiceTest {
                 .hasMessage("email already exists");
 
         // then
-        verify(customerRepository, never()).save(any());
+        verify(customerRepository, never()).saveAndFlush(any());
     }
 
     @Test
@@ -64,6 +67,30 @@ public class CustomerServiceTest {
                 .hasMessage("email already exists")
                 .cause()
                 .isSameAs(e);
+    }
+
+    @Test
+    void getCustomerById_returnsCustomer_whenExists() {
+        // given
+        Customer customer = new Customer(EMAIL, NAME);
+        when(customerRepository.findById(ID)).thenReturn(Optional.of(customer));
+
+        // when
+        Customer customerById = customerService.getCustomerById(ID);
+
+        // then
+        assertThat(customerById).isSameAs(customer);
+    }
+
+    @Test
+    void getCustomerById_customerIdNotExist_throwsCustomerNotFoundException() {
+        // given
+        when(customerRepository.findById(ID)).thenReturn(Optional.empty());
+
+        // when & then
+        assertThatThrownBy(() -> customerService.getCustomerById(ID))
+                .isInstanceOf(CustomerNotFoundException.class)
+                .hasMessage("customer not found: " + ID);
     }
 
 }
