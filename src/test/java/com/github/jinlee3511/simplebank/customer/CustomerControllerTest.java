@@ -1,9 +1,9 @@
 package com.github.jinlee3511.simplebank.customer;
 
-import com.github.jinlee3511.simplebank.exceptions.ErrorCode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -52,6 +52,38 @@ public class CustomerControllerTest {
                 .andExpect(jsonPath("$.code").value("CUSTOMER_NOT_FOUND"));
                                                             // use hardcoded value for code
                                                             // -> ENUM name might change but client cannot know
+    }
+
+    @Test
+    void createCustomer_returns400_emailEmpty() throws Exception {
+        // when & then
+        mockMvc.perform(post("/api/v1/customers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "email" : "", "name" : "Alice McDonald"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    void createCustomer_returns201() throws Exception {
+        // given
+        Customer customer = new Customer(EMAIL, NAME);
+        ReflectionTestUtils.setField(customer, "id", ID);
+        when(customerService.createCustomer(EMAIL, NAME)).thenReturn(customer);
+
+        // when & then
+        mockMvc.perform(post("/api/v1/customers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "email" : "alice@test.com", "name" : "Alice McDonald" }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.email").value(EMAIL))
+                .andExpect(jsonPath("$.name").value(NAME))
+                .andExpect(jsonPath("$.id").value(ID))
+                .andExpect(header().string("Location", "/api/v1/customers/1"));
     }
 
 }
