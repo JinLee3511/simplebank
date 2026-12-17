@@ -86,4 +86,21 @@ public class CustomerControllerTest {
                 .andExpect(header().string("Location", "/api/v1/customers/1"));
     }
 
+    @Test
+    void createCustomer_returns409_emailExists() throws Exception {
+        // given
+        when(customerService.createCustomer(EMAIL, NAME))
+                .thenThrow(new DuplicateEmailException("email already exists"));
+
+        // when & then
+        mockMvc.perform(post("/api/v1/customers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "email" : "alice@test.com", "name" : "Alice McDonald" }
+                                """))
+                .andExpect(status().isConflict()) // 409
+                .andExpect(jsonPath("$.code").value("DUPLICATE_EMAIL"))
+                .andExpect(jsonPath("$.message").value("email already exists"));
+    }
+
 }
