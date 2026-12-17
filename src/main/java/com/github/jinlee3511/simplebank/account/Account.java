@@ -21,7 +21,7 @@ public class Account {
     private Long id;
 
     // Many accounts belong to one customer. The FK itself is created by Flyway (V3).
-    // optional = false: an account always has a customer, so null fails before the INSERT
+    // optional = false: an account always has a customer. A null is rejected by the DB (NOT NULL) on INSERT.
     // If the customer id doesn't exist in the DB, the foreign key rejects the INSERT (last line of defense).
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "customer_id", nullable = false)  // Optional: Assign column name
@@ -35,7 +35,7 @@ public class Account {
     private Currency currency;
 
     @CreationTimestamp
-    @Column(nullable = false, updatable = false) // hibernate removes this column during update query
+    @Column(nullable = false, updatable = false) // hibernate removes this column during update query if provided
     private Instant createdAt;
 
     @UpdateTimestamp
