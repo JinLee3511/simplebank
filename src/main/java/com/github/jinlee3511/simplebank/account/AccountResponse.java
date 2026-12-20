@@ -1,9 +1,5 @@
 package com.github.jinlee3511.simplebank.account;
 
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.PositiveOrZero;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 

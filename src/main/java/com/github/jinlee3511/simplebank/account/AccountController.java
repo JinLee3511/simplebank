@@ -23,5 +23,4 @@ public class AccountController {
         return ResponseEntity.created(location)
                 .body(AccountResponse.from(account));
     }
-
 }
