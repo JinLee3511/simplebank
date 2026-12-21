@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16              # 1. Same image as the local container
+        env:
+          POSTGRES_DB: simplebank       # 2. DB name at the end of the datasource URL
+          POSTGRES_PASSWORD: postgres   # 3. CI-only password (see the question below)
+        ports:
+          - 5432:5432
+        # Wait until Postgres accepts connections before running the steps
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      POSTGRES_PASSWORD: postgres       # 4. Read by the app (${POSTGRES_PASSWORD}); must match #3
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: 21          # 5. Toolchain version in build.gradle
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew test         # 6. Command that runs the tests
+
+  gitleaks: # check any .env or secret keys are being uploaded
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0           # Full history, so every commit is scanned
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # Provided by GitHub automatically
